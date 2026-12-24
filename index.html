@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شبیه‌ساز گرانش مداری</title>
+<meta name="claude:search" content="شبیه‌ساز گرانش مداری برای موبایل: با کشیدن و رها کردن، سیارک، سیاره، غول گازی یا ستاره پرتاب می‌کنید و مدار، فلینگ و برخورد را می‌بینید. با زدن روی هر جرم، جرم، سرعت، سرعت و شتاب زاویه‌ای، انحراف برخورد و احتمال تغییر مسیر آن نمایش داده می‌شود. دوربین قابل جابجایی و زوم دارد و می‌تواند جرم را ردیابی کند. جرم هر جسم عددی قابل تنظیم است و سیاه‌چاله، سحابی (با کشش گاز) و کهکشان هم دارد؛ دکمهٔ «منظومه شمسی» یک منظومهٔ کامل با سیارات، قمرها، کمربند سیارک‌ها، دنباله‌دار، سحابی، سیاه‌چاله و کهکشان می‌سازد؛ منوی «سفینهٔ اکتشافی» صعود موشک از زمین تا مدار، پنجرهٔ پرتاب، مسیریابی و اصلاح میان‌راهی را محاسبه می‌کند؛ فیزیک بر پایهٔ اخترفیزیک (پاچینسکی–ویتا، اصطکاک دینامیکی، جزرومدی) است. ظاهر تیره و فضایی دارد. شبیه یک ساندباکس N-body یا orbit simulator.">
+<style>
+:root{color-scheme:dark;--bg:#070b14;--panel:#0d1424;--line:#222f4a;--ink:#e6ecf8;--mute:#8d9bb8;--accent:#7fd6ff;--warn:#ff907c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;background:var(--bg)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.4 Vazirmatn,Tahoma,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#app{display:flex;flex-direction:column;height:100%}
+#stage{flex:1;position:relative;min-height:0}
+canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
+#hud{position:absolute;top:10px;right:12px;left:12px;display:flex;justify-content:space-between;pointer-events:none;color:var(--mute);font-size:13px}
+#hint{transition:opacity .6s;max-width:58%}#hint.off{opacity:0}
+#insp{position:absolute;top:34px;right:10px;left:10px;background:rgba(13,20,36,.84);border:1px solid var(--line);border-radius:12px;padding:6px 10px 8px;pointer-events:none}
+#insp[hidden]{display:none}
+.ih{display:flex;justify-content:space-between;align-items:center}
+.ih b{font-weight:600}
+#itog{pointer-events:auto;min-width:44px;height:32px;margin:-4px -8px -4px 0;border:0;background:transparent;color:var(--mute);font-size:16px;cursor:pointer}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;margin-top:2px}
+.c{display:flex;justify-content:space-between;gap:6px;font-size:12px}
+.c span{color:var(--mute)}
+.c[hidden]{display:none}
+.c b{font-weight:600;direction:ltr;unicode-bidi:isolate}
+#insp small{display:block;margin-top:5px;color:var(--mute);font-size:11px;line-height:1.5}
+#insp.min #ibody{display:none}
+#cam{position:absolute;left:10px;bottom:10px;display:grid;gap:8px}
+#cam button{min-width:76px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:rgba(13,20,36,.84);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+#cam button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#app.nomenu #panel{display:none}
+#ms{position:absolute;left:0;right:0;bottom:0;max-height:74%;overflow:auto;background:rgba(10,16,30,.97);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:6px 12px 14px;z-index:5}
+#ms[hidden]{display:none}
+.mh{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+#mmini{flex:1;min-width:0;text-align:center;font-size:12px;font-weight:400;color:var(--mute);padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mmin{min-width:44px;min-height:40px;border:0;background:transparent;color:var(--mute);font-size:18px;cursor:pointer}
+#ms.mini{max-height:none;padding-bottom:6px}
+#ms.mini>*:not(.mh){display:none}
+#stage:has(#ms.mini:not([hidden])) #cam{bottom:64px}
+#mclose{min-width:44px;min-height:40px;border:0;background:transparent;color:var(--mute);font-size:18px;cursor:pointer}
+.mrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.mrow>span{color:var(--mute);min-width:92px;font-size:13px}
+.mrow select,.mrow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;background:#121b30;color:var(--ink);font:inherit;font-size:13px;padding:0 8px}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mbtns button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#121b30;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+#mgo{border-color:var(--accent);color:var(--accent)}
+#mmsg{margin-top:8px;font-size:12.5px;line-height:1.7}
+#mmsg.bad{color:var(--warn)}#mmsg.ok{color:#9fe3a8}
+#mtel{margin-top:8px}
+#mch{width:100%;height:150px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#0a1020}
+#mlog{margin:8px 0 0;padding:0 18px 0 0;font-size:12px;line-height:1.8;color:var(--mute)}
+#ms details{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+#ms summary{cursor:pointer;font-weight:600;font-size:13px;min-height:36px;display:flex;align-items:center}
+#ms details p{font-size:12.5px;line-height:1.9;color:#c7d2ea;margin:2px 0 8px}
+.row input[type=number]{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;background:#121b30;color:var(--ink);font:inherit;padding:0 10px}
+#ma{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#121b30;color:var(--ink);font:inherit;font-size:12px;padding:0 10px;cursor:pointer}
+#panel{background:var(--panel);border-top:1px solid var(--line);padding:10px 12px 12px;display:grid;gap:10px}
+#chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#chips button{flex:1 0 68px}
+#chips button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 7px;min-height:56px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+#chips button[aria-checked=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.dot{height:24px;display:grid;place-items:center}
+.dot i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:var(--c)}
+.row{display:flex;align-items:center;gap:10px}
+.row span{color:var(--mute);white-space:nowrap}
+#ts{flex:1;min-width:0;accent-color:var(--accent);height:32px}
+#tv{min-width:42px;text-align:left;font-weight:600}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btns button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#121b30;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.btns button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#cl{color:var(--warn)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<!--BRAND-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#04060f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="گرانش مداری">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--/BRAND-->
+</head>
+<body>
+<!--BRAND--><div id="splash"><img src="icon-192.png" width="112" height="112" alt="" style="border-radius:26px"><b>شبیه‌ساز گرانش مداری</b><span>گرانش • مدار • اکتشاف</span></div><style>#splash{position:fixed;inset:0;z-index:60;background:#04060f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .6s;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#e6ecf8;direction:rtl}#splash b{font-size:20px}#splash span{color:#8d9bb8;font-size:13px}</style><script>setTimeout(function(){var e=document.getElementById("splash");if(e){e.style.opacity=0;setTimeout(function(){e.remove()},700)}},1400)</script><!--/BRAND-->
+
+<div id="app">
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="hud"><span id="hint">بکشید و رها کنید تا پرتاب شود؛ روی یک جرم بزنید تا اطلاعاتش را ببینید</span><span id="cnt"></span></div>
+    <div id="insp" hidden><div class="ih"><b id="iname"></b><button id="itog" aria-label="باز و بسته کردن اطلاعات">▾</button></div><div id="ibody"><div class="g" id="igrid"></div><div class="g" id="igrid2"></div><small>ω و α نسبت به قوی‌ترین جاذب سنجیده می‌شوند. احتمال‌ها از ۶۴ اجرای کمی آشفته‌شده برای ۸ ثانیهٔ آینده به‌دست می‌آیند (تقریبی).</small><small>گاز: کشش ram (بالستیک) + اصطکاک دینامیکی اوستریکر + جذب بوندی–هویل. سیاه‌چاله: پتانسیل پاچینسکی–ویتا (r_s و ISCO)، جزرومدی r_t، اتساع زمان. احتمال‌ها: مونت‌کارلو با آشفتگی موقعیت ۰٫۶px، سرعت ۰٫۵٪ و چگالی گاز ۳۰٪؛ خطای آماری تا ±۱۲٪.</small></div></div>
+    <div id="cam"><button id="bpan" aria-pressed="false">جابجایی</button><button id="bfol" aria-pressed="false">ردیابی</button><button id="bctr">مرکز</button><button id="bship">سفینه</button><button id="bmenu" aria-pressed="false">پنهان منو</button></div>
+    <div id="ms" hidden>
+      <div class="mh"><b>سفینهٔ اکتشافی</b><span id="mmini"></span><button id="mmin" aria-label="کوچک‌کردن منو">▾</button><button id="mclose" aria-label="بستن">✕</button></div>
+      <div class="mrow"><span>سیارهٔ هدف</span><select id="mt"><option>عطارد</option><option>زهره</option><option selected>مریخ</option><option>مشتری</option><option>زحل</option><option>اورانوس</option><option>نپتون</option></select></div>
+      <div class="mrow"><span>موشک</span><select id="mr"><option value="lite">سبک (شبیه الکترون)</option><option value="mid">متوسط (شبیه فالکون ۹)</option><option value="heavy">سنگین (فالکون ۹ + مرحلهٔ هیدروژنی)</option></select></div>
+      <div class="mrow"><span>محموله (kg)</span><input id="mp" type="number" inputmode="decimal" min="1" step="any" dir="ltr" aria-label="جرم محموله"></div>
+      <div class="mrow"><span>عرض پایگاه (°)</span><input id="ml" type="number" inputmode="decimal" min="0" max="60" step="any" value="28.5" dir="ltr" aria-label="عرض جغرافیایی پایگاه پرتاب"></div>
+      <div class="mbtns"><button id="mplan">محاسبهٔ مسیر</button><button id="mgo">پرتاب</button><button id="mss">ساخت منظومه شمسی</button><button id="mrst">بازنشانی</button></div>
+      <div id="mmsg"></div>
+      <div class="g" id="mtel"></div>
+      <canvas id="mch" width="680" height="300" aria-label="نمودار ارتفاع و سرعت در صعود"></canvas>
+      <ol id="mlog"></ol>
+      <details><summary>۱) صعود از زمین تا فضا</summary><p>موشک ابتدا چند ثانیه عمودی بالا می‌رود تا از هوای غلیظ بگذرد، بعد با یک کج‌شدن کوچک به‌تدریج به سمت افق می‌چرخد (چرخش گرانشی). فشار دینامیکی در Max-Q بیشینه می‌شود. مرحلهٔ ۱ پس از اتمام سوخت جدا می‌شود و مرحلهٔ ۲ ارتفاع را حدود ۲۰۰ km نگه می‌دارد و فقط سرعت افقی را زیاد می‌کند. رسیدن به فضا (۱۰۰ km) آسان است؛ سخت این است که سرعت افقی به ≈ ۷٫۸ km/s برسد تا سفینه سقوط نکند. توان موشک با معادلهٔ سیولکوفسکی Δv = Isp·g·ln(m₀/m_f) حساب می‌شود و تلفات گرانش و پسا از آن کم می‌شود؛ چرخش زمین هم کمی سرعت رایگان می‌دهد (در ۲۸٫۵° حدود ۰٫۴ km/s).</p></details>
+      <details><summary>۲) انتقال هوهمان و پنجرهٔ پرتاب</summary><p>کم‌هزینه‌ترین مسیر بین دو مدار دایره‌ای، نیم‌بیضی هوهمان است: یک سوزاندن مماسی از مدار پارک زمین. سیاره‌ٔ هدف باید در لحظهٔ پرتاب به‌اندازهٔ زاویهٔ فاز φ = π − ω<sub>هدف</sub>·T جلوتر از زمین باشد. این لحظه «پنجرهٔ پرتاب» است و با دورهٔ سینودی تکرار می‌شود. برای سیارات درونی (عطارد، زهره) سوزاندن ترمزی است.</p></details>
+      <details><summary>۳) مسیریابی و اصلاح میان‌راهی</summary><p>برنامه مسئلهٔ لامبرت را با «روش شلیک» حل می‌کند: گرانش همهٔ اجرام را عددی پیش‌بینی می‌کند و سرعت و زاویهٔ پرتاب را با روش نیوتن اصلاح می‌کند تا سفینه در زمان رسیدن، به نقطهٔ هدف‌گیری کنار سیاره برسد. چند پنجرهٔ نزدیک را هم امتحان می‌کند تا ارزان‌ترین را بیابد. در پرواز، دو «اصلاح میان‌راهی» (TCM) همین محاسبه را از وضعیت واقعی تکرار می‌کنند، چون اغتشاش سیارات و خطای عددی مسیر را کمی منحرف می‌کند.</p></details>
+      <details><summary>۴) گرانش‌یاری</summary><p>در گذر نزدیک از یک سیارهٔ بزرگ، سفینه انرژی را از حرکت مداری سیاره می‌گیرد یا می‌دهد. عبور از پشت سیاره (در جهت مخالف حرکتش) سرعت نسبت به خورشید را زیاد و عبور از جلوی آن کم می‌کند. در گزارش پایان مأموریت، «تغییر سرعت ناشی از گرانش‌یاری» همین را نشان می‌دهد.</p></details>
+      <details><summary>۵) مقیاس و محدودیت‌ها</summary><p>فاصله‌ها و جرم‌های این منظومه مقیاس واقعی ندارند. بخش مداری با واحدهای شبیه‌ساز حل می‌شود و فقط برای نمایش به km/s «معادل» تبدیل شده (سرعت زمین = ۲۹٫۷۸ km/s). صعود با اعداد واقعی زمین (SI) ولی در مدلی ساده (دوبعدی، پسای ثابت، بدون باد) محاسبه می‌شود. نتایج آموزشی‌اند، نه طراحی مأموریت واقعی.</p></details>
+    </div>
+  </div>
+  <div id="panel">
+    <div id="chips" role="radiogroup" aria-label="جرم جسم">
+      <button role="radio" data-k="ast" style="--c:#bcb5aa;--d:6px"><span class="dot"><i></i></span>سیارک</button>
+      <button role="radio" data-k="pla" style="--c:#5fa8ff;--d:11px"><span class="dot"><i></i></span>سیاره</button>
+      <button role="radio" data-k="gas" style="--c:#e8a35c;--d:17px"><span class="dot"><i></i></span>غول گازی</button>
+      <button role="radio" data-k="star" style="--c:#ffd86b;--d:22px"><span class="dot"><i></i></span>ستاره</button>
+      <button role="radio" data-k="bh" style="--c:#ff9646;--d:20px"><span class="dot"><i style="background:#000;box-shadow:0 0 0 2px var(--c)"></i></span>سیاه‌چاله</button>
+      <button role="radio" data-k="gal" style="--c:#ffe2aa;--d:24px"><span class="dot"><i style="background:conic-gradient(#ffe2aa,#8fa8ff,#ffe2aa,#8fa8ff,#ffe2aa)"></i></span>کهکشان</button>
+      <button role="radio" data-k="neb" style="--c:#be78e6;--d:24px"><span class="dot"><i style="background:radial-gradient(circle,#be78e6,#5b8fe0 70%,transparent)"></i></span>سحابی</button>
+    </div>
+    <div class="row"><span>جرم</span><input id="mv" type="number" inputmode="decimal" min="1" max="1000000" step="any" dir="ltr" aria-label="جرم جسم"><button id="ma">اعمال روی جرم انتخاب‌شده</button></div>
+    <div class="row"><span>سرعت زمان</span><input id="ts" type="range" min="0" max="100" value="59" dir="ltr" aria-label="سرعت زمان"><b id="tv">×۱٫۰</b></div>
+    <div class="btns">
+      <button id="pp">توقف</button>
+      <button id="tr" aria-pressed="true">دنباله</button>
+      <button id="dm">منظومه نمونه</button>
+      <button id="ss">منظومه شمسی</button>
+      <button id="cl">پاک کردن</button>
+    </div>
+  </div>
+</div>
+<script>
+(()=>{
+const G=1,DT=1/240,EPS2=25,TEVERY=12,TL=500,MAXB=160,K=.6,VMAX=500;
+const CS=15,FG=.15,CD=1,C2=50000,HR4=1.5e10,RC2=900; /* gas sound speed, gas fraction, drag coeff, c^2 (r_s=2Gm/c^2), halo taper, halo core^2 */
+const PRE={ast:{m:20,c:[188,181,170]},pla:{m:400,c:[95,168,255]},gas:{m:4000,c:[232,163,92]},star:{m:30000,c:[255,216,107]},bh:{m:200000,c:[255,150,70],k:'bh'},neb:{m:3000,c:[190,120,230],k:'neb'},gal:{m:40000,c:[255,226,170],k:'core'}};
+const rad=m=>1.2*Math.pow(m,.27);
+const rad2=(m,k)=>k==='bh'?Math.max(2.5,m/25000):k==='neb'?Math.min(110,20+14*Math.log10(Math.max(m,1))):k==='core'?Math.max(4,1.2*Math.pow(m,.2)):k==='tr'?1.5:k==='ship'?2.2:rad(m);
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const fa=(n,d=0)=>Number(n).toLocaleString('fa-IR',{minimumFractionDigits:d,maximumFractionDigits:d});
+let B=[],fx=[],stars=[],sel='pla',ts=1,paused=false,trails=true,tick=0,acc=0,last=0,drag=null,W=0,H=0,lastCnt=-1,cur=null,rk={p:0,pc:0,pb:0,pt:0,pg:0},lastRk=-1e9,lastUi=0,simT=0,ship=null,M={st:'idle',log:[]};
+
+function mk(x,y,vx,vy,m,c,k){const r=rad2(m,k);return{x,y,vx,vy,ax:0,ay:0,m,k,nb:k==='neb',r,rs:k==='bh'?r:0,vh:0,c:c.slice(),tr:[],hits:0,defl:null}}
+
+function resize(){
+  const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';
+  ctx.setTransform(d,0,0,d,0,0);
+  stars=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1+.2,a:Math.random()*.55+.15}));
+}
+
+/* ---------- physics (leapfrog / kick-drift-kick, fixed substep) ---------- */
+function accel(A=B){
+  let hit=false;const n=A.length;
+  for(const b of A){b.ax=0;b.ay=0}
+  for(let i=0;i<n;i++){const a=A[i];
+    for(let j=i+1;j<n;j++){const b=A[j];if(skipP(a,b))continue;
+      const dx=b.x-a.x,dy=b.y-a.y,raw=dx*dx+dy*dy,s=(a.r+b.r)*.85;
+      if(!(a.nb||b.nb)&&raw<s*s)hit=true;
+      const rsum=a.rs+b.rs;let inv;
+      if(rsum>0){const r=Math.sqrt(raw)||1e-6,re=Math.max(r-rsum,.3*rsum+1);inv=G/(re*re*r)} /* Paczynski-Wiita pseudo-Newtonian potential: horizon r_s, ISCO 3r_s */
+      else{const d2=raw+EPS2+(a.nb?a.r*a.r*.25:0)+(b.nb?b.r*b.r*.25:0);inv=G/(d2*Math.sqrt(d2))}
+      const fa_=b.m*inv,fb=a.m*inv;
+      a.ax+=dx*fa_;a.ay+=dy*fa_;b.ax-=dx*fb;b.ay-=dy*fb;
+    }
+  }
+  gasPass(A);haloPass(A);
+  return hit;
+}
+/* gas of a nebula (Plummer sphere, scale a=R/2): ram-pressure drag + Ostriker dynamical friction + Bondi-Hoyle accretion */
+function gasAt(b,q,ks=1){
+  const a=q.r*.5,dx=b.x-q.x,dy=b.y-q.y,d2=dx*dx+dy*dy;
+  if(d2>=9*a*a)return null;
+  const rho=ks*FG*3*q.m/(12.566*a*a*a)*Math.pow(1+d2/(a*a),-2.5);
+  const wx=b.vx-q.vx,wy=b.vy-q.vy,s=Math.hypot(wx,wy)+1e-6,M=s/CS;
+  const ram=.5*CD*rho*s*s*Math.PI*b.r*b.r/b.m;
+  const bmin=Math.max(b.r,G*b.m/(s*s+CS*CS)),lam=Math.max(.3,Math.log(Math.max(q.r/bmin,1.01)));
+  const Mm=M<1?Math.min(M,.98):Math.max(M,1.02);
+  const I=Math.max(0,M<1?.5*Math.log((1+Mm)/(1-Mm))-Mm:.5*Math.log(1-1/(Mm*Mm))+lam);
+  const df=12.566*G*G*b.m*rho*I/(s*s),t=ram+df;
+  return{ax:-t*wx/s,ay:-t*wy/s,ram,df,rho,mach:M,dm:12.566*G*G*b.m*b.m*rho/Math.pow(s*s+CS*CS,1.5)};
+}
+function gasPass(A){
+  for(const q of A){if(!q.nb)continue;
+    for(const b of A){if(b===q||b.nb)continue;const g=gasAt(b,q);if(!g)continue;
+      b.ax+=g.ax;b.ay+=g.ay;q.ax-=g.ax*b.m/q.m;q.ay-=g.ay*b.m/q.m}}
+}
+function haloPass(A){ /* isothermal dark halo of a galaxy core: flat rotation curve */
+  for(const q of A){if(!q.vh)continue;
+    for(const b of A){if(b===q)continue;const dx=q.x-b.x,dy=q.y-b.y,r2=dx*dx+dy*dy,k=q.vh*q.vh/(r2+RC2)/(1+r2*r2/HR4);b.ax+=dx*k;b.ay+=dy*k}}
+}
+function accrete(dt){
+  let dead=false;
+  for(const q of B){if(!q.nb)continue;
+    for(const b of B){
+      if(b===q||b.nb)continue;const g=gasAt(b,q);if(!g)continue;
+      const dm=Math.min(g.dm*dt,q.m*.5,b.m*.02);if(dm<=0)continue;
+      const M2=b.m+dm;b.vx=(b.m*b.vx+dm*q.vx)/M2;b.vy=(b.m*b.vy+dm*q.vy)/M2;
+      b.m=M2;q.m-=dm;b.r=rad2(M2,b.k);b.rs=b.k==='bh'?b.r:0;
+    }
+    q.r=rad2(q.m,'neb');if(q.m<25){q.dead=true;dead=true}
+  }
+  if(dead)for(let i=B.length-1;i>=0;i--)if(B[i].dead)B.splice(i,1);
+}
+/* tidal disruption: a self-gravitating body (m>=100) crossing r_t=R(M/m)^(1/3) is torn apart: half accreted, half ejected as debris */
+function tides(){
+  let ch=false;
+  for(const h of B){
+    if(h.k!=='bh')continue;
+    for(let i=B.length-1;i>=0;i--){
+      const b=B[i];if(b===h||b.nb||b.k==='bh'||b.tc||b.td||b.vh||b.m<100||b.m>=h.m)continue;
+      const d=Math.hypot(b.x-h.x,b.y-h.y);if(d>b.r*Math.cbrt(h.m/b.m)||d<(h.r+b.r)*.85)continue;
+      const am=.5*b.m,Mn=h.m+am,dv=Math.sqrt(G*h.m/Math.max(d,h.rs))*b.r/d,sp=Math.hypot(b.vx-h.vx,b.vy-h.vy)||1,ux=(b.vx-h.vx)/sp,uy=(b.vy-h.vy)/sp;
+      h.vx=(h.m*h.vx+am*b.vx)/Mn;h.vy=(h.m*h.vy+am*b.vy)/Mn;h.m=Mn;h.r=rad2(Mn,'bh');h.rs=h.r;h.hits++;
+      fx.push({x:b.x,y:b.y,r:b.r,t:0,lbl:'اختلال جزرومدی'});
+      if(cur===b)cur=h;
+      B.splice(i,1);
+      for(const s of [-1,.35,1]){if(B.length>=MAXB)break;const f=mk(b.x+ux*s*b.r,b.y+uy*s*b.r,b.vx+ux*s*dv,b.vy+uy*s*dv,Math.max(1,am/3),b.c);f.td=true;B.push(f)}
+      ch=true;lastRk=-1e9;
+    }
+  }
+  return ch;
+}
+function spawnGal(x,y,vx,vy,m){
+  const vh=2.47*Math.pow(m,.25),R=Math.min(220,130*Math.pow(m/40000,.25)),core=mk(x,y,vx,vy,m,[255,226,170],'core');
+  core.vh=vh;core.R=R;B.push(core);
+  const N=Math.min(40,MAXB-B.length);
+  for(let i=0;i<N;i++){
+    const r=18+(R-18)*Math.sqrt((i+.5)/N),th=(i%2)*Math.PI+2.4*Math.log(r/14)+(Math.random()-.5)*.5;
+    const dx=r*Math.cos(th),dy=r*Math.sin(th),ab=m*r/Math.pow(r*r+EPS2,1.5),ah=vh*vh*r/(r*r+RC2)/(1+r*r*r*r/HR4);
+    const v=Math.sqrt(r*(ab+ah))*(1+.04*(Math.random()-.5)),f=r/R;
+    const t=mk(x+dx,y+dy,vx-dy/r*v,vy+dx/r*v,2,[255-90*f|0,215-20*f|0,150+105*f|0],'tr');t.tc=true;B.push(t);
+  }
+  return core;
+}
+function drawHaze(b){
+  const R=b.R||130,g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,R*1.15);
+  g.addColorStop(0,'rgba(255,215,160,.20)');g.addColorStop(.35,'rgba(150,170,255,.09)');g.addColorStop(1,'rgba(120,140,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,R*1.15,0,6.283);ctx.fill();
+}
+function merge(){
+  let again=true;
+  while(again){again=false;
+    outer:for(let i=0;i<B.length;i++){const a=B[i];
+      for(let j=i+1;j<B.length;j++){const b=B[j];
+        const dx=b.x-a.x,dy=b.y-a.y,s=(a.r+b.r)*.85;
+        if(!(a.nb||b.nb)&&!skipP(a,b)&&dx*dx+dy*dy<s*s){
+          const big=a.m>=b.m?a:b,sm=big===a?b:a,M=a.m+b.m,wa=big.m/M,wb=sm.m/M;
+          big.x=big.x*wa+sm.x*wb;big.y=big.y*wa+sm.y*wb;
+          const ov=[big.vx,big.vy],sv=[sm.vx,sm.vy];
+          big.vx=big.vx*wa+sm.vx*wb;big.vy=big.vy*wa+sm.vy*wb;
+          const d1=ang(ov[0],ov[1],big.vx,big.vy),d2=ang(sv[0],sv[1],big.vx,big.vy);
+          big.defl=d1;big.hits+=sm.hits+1;
+          for(let k=0;k<3;k++)big.c[k]=Math.round(big.c[k]*wa+sm.c[k]*wb);
+          if(a.k==='bh'||b.k==='bh')big.k='bh';big.vh=Math.max(big.vh||0,sm.vh||0);big.m=M;big.r=rad2(M,big.k);big.rs=big.k==='bh'?big.r:0;if(big.k==='bh')big.c=[255,150,70];
+          fx.push({x:big.x,y:big.y,r:big.r,t:0,lbl:big.k==='bh'?'بلعیده شد':'انحراف جرم کوچک‌تر: '+fa(d2,0)+'°'});
+          if(cur===sm)cur=big;lastRk=-1e9;
+          B.splice(B.indexOf(sm),1);again=true;break outer;
+        }
+      }
+    }
+  }
+}
+function step(dt){
+  const h=dt/2;simT+=dt;
+  if(ship&&ship.att)attach(dt);
+  if(M.st==='wait'&&simT>=M.plan.tL)launchNow();
+  for(const b of B){b.vx+=b.ax*h;b.vy+=b.ay*h;b.x+=b.vx*dt;b.y+=b.vy*dt}
+  if(accel()){merge();accel()}
+  if(tides())accel();
+  for(const b of B){b.vx+=b.ax*h;b.vy+=b.ay*h}
+  accrete(dt);
+  if(trails&&++tick%TEVERY===0)for(const b of B){if(b.tc||b.att)continue;b.tr.push([b.x,b.y]);if(b.tr.length>TL)b.tr.shift()}
+}
+function cull(){
+  const cx=W/2,cy=H/2;
+  for(let i=B.length-1;i>=0;i--){const b=B[i];if(Math.abs(b.x-cx)>2500||Math.abs(b.y-cy)>2500)B.splice(i,1)}
+}
+
+/* ---------- scenes ---------- */
+function demo(){
+  mReset();B=[];fx=[];
+  camx=W/2;camy=H/2;z=1;stopFollow();
+  const cx=W/2,cy=H/2,u=Math.min(W,H),M=100000;
+  B.push(mk(cx,cy,0,0,M,[255,216,107]));
+  for(const [f,k,a] of [[.16,'pla',.3],[.27,'gas',2.4],[.33,'ast',4.4],[.42,'pla',5.5]]){
+    const r=u*f,v=Math.sqrt(G*M/r);
+    B.push(mk(cx+r*Math.cos(a),cy+r*Math.sin(a),-v*Math.sin(a),v*Math.cos(a),PRE[k].m,PRE[k].c));
+  }
+  let px=0,py=0,mt=0;for(const b of B){px+=b.vx*b.m;py+=b.vy*b.m;mt+=b.m}
+  for(const b of B){b.vx-=px/mt;b.vy-=py/mt}
+  accel();
+}
+function clearAll(){mReset();B=[];fx=[];accel()}
+/* full Solar System scene: Sun, 8 planets, moons, asteroid belt, Kuiper meteoroids, comet + distant stellar black hole, companion star, nebulae and a galaxy */
+function solar(){
+  mReset();B=[];fx=[];cur=null;z=.25;stopFollow();
+  const cx=W/2,cy=H/2,Ms=100000,R=Math.random;camx=cx;camy=cy;
+  const loc=[],put=(o,label,nm)=>{o.label=label;if(nm)o.nm=true;B.push(o);return o};
+  loc.push(put(mk(cx,cy,0,0,Ms,[255,216,107]),'خورشید',1));
+  const orb=(r,a,m,c,label)=>{const v=Math.sqrt(G*Ms/r),o=put(mk(cx+r*Math.cos(a),cy+r*Math.sin(a),-v*Math.sin(a),v*Math.cos(a),m,c),label,1);loc.push(o);return o};
+  const moon=(p,d,a)=>{const v=Math.sqrt(G*p.m/d);loc.push(put(mk(p.x+d*Math.cos(a),p.y+d*Math.sin(a),p.vx-v*Math.sin(a),p.vy+v*Math.cos(a),5,[200,200,190]),'قمر'))};
+  const P={};
+  [['عطارد',48,8,[170,165,160]],['زهره',66,50,[230,200,140]],['زمین',88,70,[95,168,255]],['مریخ',112,15,[220,110,80]],['مشتری',200,450,[232,163,92]],['زحل',280,280,[226,200,140]],['اورانوس',360,120,[140,210,225]],['نپتون',440,140,[80,110,230]]].forEach((d,i)=>{P[d[0]]=orb(d[1],i*.8+1,d[2],d[3],d[0])});
+  moon(P['مشتری'],12,.5);moon(P['مشتری'],17,3.6);moon(P['زحل'],14,2);
+  const tr=(n,r0,dr,m0,dm,c,label)=>{for(let i=0;i<n;i++){const r=r0+dr*R(),a=6.283*R(),v=Math.sqrt(G*Ms/r)*(1+.03*(R()-.5)),t=mk(cx+r*Math.cos(a),cy+r*Math.sin(a),-Math.sin(a)*v,Math.cos(a)*v,m0+dm*R(),c,'tr');t.tc=true;loc.push(put(t,label))}};
+  tr(45,128,40,2,6,[150,140,125],'سیارک');tr(24,490,70,2,2,[170,190,210],'شهاب‌سنگ');
+  const ca=3.7,cv=9;loc.push(put(mk(cx+450*Math.cos(ca),cy+450*Math.sin(ca),-Math.sin(ca)*cv,Math.cos(ca)*cv,20,[200,230,255]),'دنباله‌دار هالی',1));
+  /* distant bodies orbit the barycentre; the Sun's reflex velocity is shared by its whole local system */
+  let sx=0,sy=0;
+  const far=(r,a,m,make)=>{const vr=Math.sqrt(G*(Ms+m)/r)*Ms/(Ms+m),vx=-Math.sin(a)*vr,vy=Math.cos(a)*vr;make(cx+r*Math.cos(a),cy+r*Math.sin(a),vx,vy);sx-=m*vx/Ms;sy-=m*vy/Ms};
+  far(1300,-1.5,8000,(x,y,vx,vy)=>put(mk(x,y,vx,vy,8000,[255,150,70],'bh'),'سیاه‌چالهٔ ستاره‌ای',1));
+  far(1100,2,5000,(x,y,vx,vy)=>put(((o)=>{o.glow=true;return o})(mk(x,y,vx,vy,5000,[255,140,100])),'ستارهٔ همدم',1));
+  far(650,.5,3000,(x,y,vx,vy)=>put(mk(x,y,vx,vy,3000,[190,120,230],'neb'),'سحابی',1));
+  far(760,3.5,2000,(x,y,vx,vy)=>put(mk(x,y,vx,vy,2000,[90,160,235],'neb'),'سحابی',1));
+  far(1500,1.6,6000,(x,y,vx,vy)=>{const g=spawnGal(x,y,vx,vy,6000);g.label='کهکشان';g.nm=true});
+  for(const o of loc){o.vx+=sx;o.vy+=sy}
+  let px=0,py=0,mt=0;for(const b of B){px+=b.vx*b.m;py+=b.vy*b.m;mt+=b.m}
+  for(const b of B){b.vx-=px/mt;b.vy-=py/mt}
+  cur=P['زمین'];lastRk=-1e9;accel();
+}
+
+/* ---------- launch preview (approximate, shows predicted path) ---------- */
+function predict(){
+  const p=PRE[sel],pm=massVal(),pr=p.k==='neb'?-1e3:rad2(pm,p.k)*.85;
+  const hv=B.filter(b=>b.m>=100).map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,m:b.m,r:b.k==='neb'?-1e3:b.r,ax:0,ay:0}));
+  let px=drag.sx,py=drag.sy,pvx=(drag.x-drag.sx)*K,pvy=(drag.y-drag.sy)*K;
+  const sp=Math.hypot(pvx,pvy);if(sp>VMAX){pvx*=VMAX/sp;pvy*=VMAX/sp}
+  const dt=.02,steps=hv.length>25?220:450,pts=[[px,py]];let hit=null,gx=0,gy=0;
+  const ha=()=>{
+    for(const a of hv){a.ax=0;a.ay=0}
+    for(let i=0;i<hv.length;i++)for(let j=i+1;j<hv.length;j++){
+      const a=hv[i],b=hv[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy+EPS2,inv=G/(d2*Math.sqrt(d2));
+      a.ax+=dx*b.m*inv;a.ay+=dy*b.m*inv;b.ax-=dx*a.m*inv;b.ay-=dy*a.m*inv;
+    }
+    gx=0;gy=0;
+    for(const h of hv){const dx=h.x-px,dy=h.y-py,d2=dx*dx+dy*dy+EPS2,inv=G*h.m/(d2*Math.sqrt(d2));gx+=dx*inv;gy+=dy*inv}
+  };
+  ha();
+  for(let s=0;s<steps;s++){
+    pvx+=gx*dt/2;pvy+=gy*dt/2;px+=pvx*dt;py+=pvy*dt;
+    for(const h of hv){h.vx+=h.ax*dt/2;h.vy+=h.ay*dt/2;h.x+=h.vx*dt;h.y+=h.vy*dt}
+    ha();
+    pvx+=gx*dt/2;pvy+=gy*dt/2;
+    for(const h of hv){h.vx+=h.ax*dt/2;h.vy+=h.ay*dt/2}
+    for(const h of hv)if(Math.hypot(h.x-px,h.y-py)<h.r+pr){hit=[px,py];break}
+    if(s%3===0||hit)pts.push([px,py]);
+    if(hit)break;
+  }
+  return{pts,hit};
+}
+
+/* ---------- physics readout: angles, risk, inspector ---------- */
+const ang=(ax,ay,bx,by)=>{const s=Math.hypot(ax,ay)*Math.hypot(bx,by);return s<1e-6?0:Math.abs(Math.atan2(ax*by-ay*bx,ax*bx+ay*by))*57.2958};
+function mb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mb(7),gs=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.283*rnd());
+const NZ=Array.from({length:64},()=>[gs(),gs(),gs(),gs(),gs()]);
+/* probability of path change: nominal N-body run + 40 slightly perturbed runs of the selected body */
+/* Monte Carlo (64 runs, 8 s): perturbed position/velocity + 30% gas-density uncertainty; full physics: PW potential, gas drag, halo; swept collision / capture / tidal tests */
+const segMin=(x0,y0,x1,y1)=>{const dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy;let t=l>0?-(x0*dx+y0*dy)/l:0;t=t<0?0:t>1?1:t;return Math.hypot(x0+t*dx,y0+t*dy)};
+function risk(b){
+  const hv=[];let si=0;
+  for(const o of B)if(o===b||o.m>=100||o.nb||o.k==='bh'||o.vh){if(o===b)si=hv.length;hv.push({x:o.x,y:o.y,vx:o.vx,vy:o.vy,m:o.m,r:o.r,rs:o.rs,nb:o.nb,k:o.k,vh:o.vh,ax:0,ay:0})}
+  const n=hv.length,dt=.02,S=400,path=[];
+  const snap=()=>hv.map(o=>[o.x,o.y,o.vx,o.vy]);
+  accel(hv);path.push(snap());
+  for(let k=0;k<S;k++){
+    for(const o of hv){o.vx+=o.ax*dt/2;o.vy+=o.ay*dt/2;o.x+=o.vx*dt;o.y+=o.vy*dt}
+    accel(hv);for(const o of hv){o.vx+=o.ax*dt/2;o.vy+=o.ay*dt/2}
+    path.push(snap());
+  }
+  const bs=b.rs||0,on=!b.nb&&b.k!=='bh',rig=on&&b.m>=100&&!b.td&&!b.vh;
+  const acc=(k,x,y,vx,vy,ks)=>{
+    let ax=0,ay=0,gd=0;const P=path[k];
+    for(let i=0;i<n;i++){
+      if(i===si)continue;const h=hv[i],dx=P[i][0]-x,dy=P[i][1]-y,r2=dx*dx+dy*dy;let inv;
+      if(h.rs+bs>0){const rr=Math.sqrt(r2)||1e-6,rm=h.rs+bs,re=Math.max(rr-rm,.3*rm+1);inv=G/(re*re*rr)}
+      else{const d2=r2+EPS2+(h.nb?h.r*h.r*.25:0);inv=G/(d2*Math.sqrt(d2))}
+      ax+=dx*h.m*inv;ay+=dy*h.m*inv;
+      if(h.vh){const kk=h.vh*h.vh/(r2+RC2)/(1+r2*r2/HR4);ax+=dx*kk;ay+=dy*kk}
+      if(h.nb&&!b.nb){const g=gasAt({x,y,vx,vy,m:b.m,r:b.r},{x:P[i][0],y:P[i][1],vx:P[i][2],vy:P[i][3],m:h.m,r:h.r},ks);if(g){ax+=g.ax;ay+=g.ay;gd+=g.ram+g.df}}
+    }
+    return[ax,ay,gd];
+  };
+  const sp=Math.hypot(b.vx,b.vy),sg=.005*sp+.1;let cA=0,cD=0,cB=0,cT=0,cG=0;
+  for(const z of NZ){
+    let x=b.x+z[0]*.6,y=b.y+z[1]*.6,vx=b.vx+z[2]*sg,vy=b.vy+z[3]*sg,ev=0,dvg=0;const ks=Math.exp(.3*z[4]);
+    let a=acc(0,x,y,vx,vy,ks);
+    for(let k=0;k<S&&!ev;k++){
+      const x0=x,y0=y;
+      vx+=a[0]*dt/2;vy+=a[1]*dt/2;x+=vx*dt;y+=vy*dt;
+      a=acc(k+1,x,y,vx,vy,ks);vx+=a[0]*dt/2;vy+=a[1]*dt/2;dvg+=a[2]*dt;
+      if(!on)continue;
+      const P0=path[k],P1=path[k+1];
+      for(let i=0;i<n&&!ev;i++){
+        if(i===si)continue;const h=hv[i];if(h.nb)continue;
+        const d=segMin(x0-P0[i][0],y0-P0[i][1],x-P1[i][0],y-P1[i][1]);
+        if(d<(h.r+b.r)*.85)ev=h.k==='bh'?1:2;
+        else if(h.k==='bh'&&rig&&h.m>b.m&&d<b.r*Math.cbrt(h.m/b.m))ev=3;
+      }
+    }
+    const drag=dvg>.15*sp,dev=!ev&&Math.hypot(x-path[S][si][0],y-path[S][si][1])>25;
+    if(ev===1)cB++;else if(ev===2)cD++;else if(ev===3)cT++;
+    if(drag)cG++;if(ev||dev||drag)cA++;
+  }
+  const N=NZ.length;return{p:cA/N,pc:cD/N,pb:cB/N,pt:cT/N,pg:cG/N};
+}
+function riskOld(b){
+  const hv=[];let si=0;
+  for(const o of B)if(o===b||o.m>=100){if(o===b)si=hv.length;hv.push({x:o.x,y:o.y,vx:o.vx,vy:o.vy,m:o.m,r:o.k==='neb'?-1e3:o.r,ax:0,ay:0})}
+  const n=hv.length,dt=.04,S=200,path=[];
+  const ha=()=>{for(const a of hv){a.ax=0;a.ay=0}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=hv[i],c=hv[j],dx=c.x-a.x,dy=c.y-a.y,d2=dx*dx+dy*dy+EPS2,inv=G/(d2*Math.sqrt(d2));a.ax+=dx*c.m*inv;a.ay+=dy*c.m*inv;c.ax-=dx*a.m*inv;c.ay-=dy*a.m*inv}};
+  const snap=()=>hv.map(o=>[o.x,o.y]);
+  ha();path.push(snap());
+  for(let k=0;k<S;k++){
+    for(const o of hv){o.vx+=o.ax*dt/2;o.vy+=o.ay*dt/2;o.x+=o.vx*dt;o.y+=o.vy*dt}
+    ha();for(const o of hv){o.vx+=o.ax*dt/2;o.vy+=o.ay*dt/2}
+    path.push(snap());
+  }
+  const rb=b.k==='neb'?-1e3:b.r*.85;
+  const fld=(k,x,y)=>{let ax=0,ay=0;const P=path[k];for(let i=0;i<n;i++){if(i===si)continue;const dx=P[i][0]-x,dy=P[i][1]-y,d2=dx*dx+dy*dy+EPS2,inv=G*hv[i].m/(d2*Math.sqrt(d2));ax+=dx*inv;ay+=dy*inv}return[ax,ay]};
+  const sg=.005*Math.hypot(b.vx,b.vy)+.1;let div=0,col=0;
+  for(const z of NZ){
+    let x=b.x+z[0]*.6,y=b.y+z[1]*.6,vx=b.vx+z[2]*sg,vy=b.vy+z[3]*sg,hit=false,a=fld(0,x,y);
+    for(let k=0;k<S&&!hit;k++){
+      vx+=a[0]*dt/2;vy+=a[1]*dt/2;x+=vx*dt;y+=vy*dt;
+      a=fld(k+1,x,y);vx+=a[0]*dt/2;vy+=a[1]*dt/2;
+      const P=path[k+1];
+      for(let i=0;i<n;i++)if(i!==si&&Math.hypot(P[i][0]-x,P[i][1]-y)<hv[i].r+rb){hit=true;break}
+    }
+    if(hit){col++;div++}else if(Math.hypot(x-path[S][si][0],y-path[S][si][1])>25)div++;
+  }
+  return{p:div/NZ.length,pc:col/NZ.length};
+}
+const insp=document.getElementById('insp'),iname=document.getElementById('iname'),cells=[];
+['جرم','سرعت','سرعت زاویه‌ای ω','شتاب زاویه‌ای α','انحراف برخورد','تعداد برخورد','احتمال تغییر مسیر','احتمال برخورد'].forEach(l=>{
+  const d=document.createElement('div');d.className='c';d.innerHTML='<span>'+l+'</span><b>—</b>';
+  document.getElementById('igrid').appendChild(d);cells.push(d.lastChild)});
+const X=[];
+['کشش لزج (ram)','DF (اصطکاک)','ماخ','جذب بوندی','افت سرعت (گاز)','شتاب سیاه‌چاله','اتساع زمان','r_t / فاصله','سرعت / c','بلعیده / جزرومدی'].forEach(l=>{
+  const d=document.createElement('div');d.className='c';d.hidden=true;d.innerHTML='<span>'+l+'</span><b>—</b>';
+  document.getElementById('igrid2').appendChild(d);X.push({p:d,v:d.lastChild})});
+function effects(b){
+  const o={ram:0,df:0,mach:0,rate:0,inNeb:false,bh:null};let best=0;
+  for(const q of B){
+    if(q===b)continue;
+    if(q.nb&&!b.nb){const g=gasAt(b,q);if(g){o.inNeb=true;o.ram+=g.ram;o.df+=g.df;o.mach=g.mach;o.rate+=g.dm}}
+    if(q.k==='bh'){
+      const r=Math.hypot(q.x-b.x,q.y-b.y)||1e-6,re=Math.max(r-q.rs,.3*q.rs+1),a=G*q.m/(re*re);
+      if(a>best){best=a;o.bh={a,aN:G*q.m/(r*r),r,f:Math.sqrt(Math.max(0,1-q.rs/r)),rt:b.m>=100&&!b.tc&&!b.nb&&b.k!=='bh'&&b.m<q.m?b.r*Math.cbrt(q.m/b.m):0,vc:Math.hypot(b.vx-q.vx,b.vy-q.vy)/Math.sqrt(C2)}}
+    }
+  }
+  return o;
+}
+document.getElementById('itog').onclick=()=>insp.classList.toggle('min');
+const tname=o=>o.label?o.label:o.k==='bh'?'سیاه‌چاله':o.k==='neb'?'سحابی':o.k==='core'?'هستهٔ کهکشان':o.tc?'ستارهٔ کهکشانی':o.m<100?'سیارک':o.m<1500?'سیاره':o.m<12000?'غول گازی':'ستاره';
+const pc=p=>fa(Math.round(p*100))+'٪',pcol=p=>p>.6?'var(--warn)':p>.25?'#ffd86b':'';
+function ui(){
+  const on=cur&&B.includes(cur);insp.hidden=!on;if(!on)return;
+  const now=performance.now();if(now-lastUi<120)return;lastUi=now;
+  const b=cur;let h=null,hs=0;
+  for(const o of B){if(o===b)continue;const dx=o.x-b.x,dy=o.y-b.y,s=o.m/(dx*dx+dy*dy+EPS2);if(s>hs){hs=s;h=o}}
+  let w='—',al='—';
+  if(h){
+    const rx=b.x-h.x,ry=b.y-h.y,vx=b.vx-h.vx,vy=b.vy-h.vy,ax=b.ax-h.ax,ay=b.ay-h.ay,r2=Math.max(rx*rx+ry*ry,1),cr=rx*vy-ry*vx;
+    w=fa(cr/r2,2)+' rad/s';al=fa((rx*ay-ry*ax)/r2-2*(rx*vx+ry*vy)*cr/(r2*r2),3)+' rad/s²';
+  }
+  iname.textContent=tname(b)+(h?' — مرجع: '+tname(h):'');
+  cells[0].textContent=fa(Math.round(b.m));
+  cells[1].textContent=fa(Math.hypot(b.vx,b.vy),1)+' px/s';
+  cells[2].textContent=w;cells[3].textContent=al;
+  cells[4].textContent=b.defl==null?'—':fa(b.defl,1)+'°';
+  cells[5].textContent=fa(b.hits);
+  cells[6].textContent=pc(rk.p);cells[6].style.color=pcol(rk.p);
+  cells[7].textContent=pc(rk.pc);cells[7].style.color=pcol(rk.pc);
+  const e=effects(b),gasOn=!b.nb&&e.inNeb,bhOn=!!e.bh;
+  X.forEach((c,i)=>{c.p.hidden=!(i<5?gasOn:bhOn)});
+  if(gasOn){X[0].v.textContent=fa(e.ram,2);X[1].v.textContent=fa(e.df,3);X[2].v.textContent=fa(e.mach,1);X[3].v.textContent=fa(e.rate,2)+' /s';X[4].v.textContent=pc(rk.pg);X[4].v.style.color=pcol(rk.pg)}
+  if(bhOn){const q=e.bh;X[5].v.textContent=fa(q.a,1)+' (+'+fa((q.a/q.aN-1)*100,0)+'٪)';X[6].v.textContent=fa(q.f,3);X[7].v.textContent=(q.rt>0?fa(q.rt,0):'—')+' / '+fa(q.r,0);X[8].v.textContent=fa(q.vc,2);X[9].v.textContent=pc(rk.pb)+' / '+pc(rk.pt);X[9].v.style.color=pcol(rk.pb+rk.pt)}
+}
+
+/* ---------- drawing ---------- */
+function drawBH(b){
+  const r=b.r,tm=performance.now()/1000;
+  const g=ctx.createRadialGradient(b.x,b.y,r*.9,b.x,b.y,r*4.5);
+  g.addColorStop(0,'rgba(255,160,80,.55)');g.addColorStop(.4,'rgba(255,120,60,.18)');g.addColorStop(1,'rgba(255,120,60,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,r*4.5,0,6.283);ctx.fill();
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(-.35+tm*.4);
+  ctx.strokeStyle='rgba(255,190,120,.85)';ctx.lineWidth=Math.max(1.2,r*.22);
+  ctx.beginPath();ctx.ellipse(0,0,r*2.3,r*.75,0,0,6.283);ctx.stroke();ctx.restore();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(b.x,b.y,r,0,6.283);ctx.fill();
+  ctx.strokeStyle='rgba(255,220,170,.9)';ctx.lineWidth=Math.max(1,r*.12);
+  ctx.beginPath();ctx.arc(b.x,b.y,r*1.08,0,6.283);ctx.stroke();
+}
+function drawNeb(b){
+  const tm=performance.now()/1000,R=b.r,cols=[[190,120,230],[90,160,235],[235,110,170]];
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<7;i++){
+    const a=i*.9+tm*(i%2?.06:-.05),d=R*.4*(i%3?1:.3),x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d,rr=R*(.62+.12*Math.sin(tm*.5+i)),c=cols[i%3];
+    const g=ctx.createRadialGradient(x,y,0,x,y,rr);
+    g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},.22)`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rr,0,6.283);ctx.fill();
+  }
+  ctx.restore();
+}
+function draw(dt){
+  ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
+  for(const s of stars){ctx.fillStyle=`rgba(200,215,255,${s.a})`;ctx.fillRect(((s.x-camx*.1)%W+W)%W,((s.y-camy*.1)%H+H)%H,s.r,s.r)}
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-camx,-camy);
+  for(const b of B){if(b.nb)drawNeb(b);else if(b.k==='core')drawHaze(b)}
+  drawPlan();
+  if(trails){
+    ctx.lineCap='round';ctx.lineJoin='round';
+    for(const b of B){
+      const t=b.tr,n=t.length;if(n<2||b.nb)continue;
+      const q=4,per=Math.ceil(n/q);ctx.lineWidth=Math.max(1,Math.min(2.4,b.r*.18*z))/z;
+      for(let k=0;k<q;k++){
+        const s=k*per,e=Math.min(n,s+per+1);if(e-s<2)continue;
+        ctx.strokeStyle=`rgba(${b.c[0]},${b.c[1]},${b.c[2]},${.12+.43*(k+1)/q})`;
+        ctx.beginPath();ctx.moveTo(t[s][0],t[s][1]);
+        for(let i=s+1;i<e;i++)ctx.lineTo(t[i][0],t[i][1]);
+        if(k===q-1)ctx.lineTo(b.x,b.y);
+        ctx.stroke();
+      }
+    }
+  }
+  for(const b of B){
+    const[r,g,bl]=b.c;
+    if(b.k==='ship'){drawShip(b);continue}
+    if(b.k==='bh'){drawBH(b);continue}
+    if(b.nb)continue;
+    if(b.tc){ctx.fillStyle=`rgb(${r},${g},${bl})`;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();continue}
+    if(b.k==='core'){const gg=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*5);gg.addColorStop(0,'rgba(255,240,200,.9)');gg.addColorStop(.25,'rgba(255,200,130,.4)');gg.addColorStop(1,'rgba(255,180,110,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(b.x,b.y,b.r*5,0,6.283);ctx.fill();continue}
+    if(b.m>=20000||b.glow){
+      const gr=ctx.createRadialGradient(b.x,b.y,b.r*.4,b.x,b.y,b.r*3.2);
+      gr.addColorStop(0,`rgba(${r},${g},${bl},.55)`);gr.addColorStop(1,`rgba(${r},${g},${bl},0)`);
+      ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,b.r*3.2,0,6.283);ctx.fill();
+    }
+    ctx.fillStyle=`rgb(${r},${g},${bl})`;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();
+    if(b.r>3.5){ctx.fillStyle=b.m>=20000?'rgba(255,255,255,.35)':'rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.45,0,6.283);ctx.fill()}
+  }
+  ctx.font=(11/z)+'px Vazirmatn,Tahoma,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(205,218,255,.8)';
+  for(const b of B){if(!b.nm)continue;if(z<.8&&b.m<1000&&b!==cur)continue;ctx.fillText(b.label,b.x,b.y+(b.k==='neb'?0:b.k==='bh'?b.r*2.5:b.r)+14/z)}
+  for(let i=fx.length-1;i>=0;i--){
+    const f=fx[i];f.t+=dt*.5;if(f.t>1){fx.splice(i,1);continue}
+    const q=Math.min(1,f.t*3);
+    ctx.strokeStyle=`rgba(255,240,210,${1-q})`;ctx.lineWidth=2/z;
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1+q*4),0,6.283);ctx.stroke();
+    ctx.fillStyle=`rgba(255,240,210,${1-f.t})`;ctx.font=(12/z)+'px Vazirmatn,Tahoma,sans-serif';ctx.textAlign='center';ctx.fillText(f.lbl,f.x,f.y-f.r-12/z);
+  }
+  if(cur&&B.includes(cur)){
+    ctx.save();ctx.strokeStyle='rgba(127,214,255,.9)';ctx.lineWidth=1.5/z;
+    ctx.beginPath();ctx.moveTo(cur.x,cur.y);ctx.lineTo(cur.x+cur.vx*.5,cur.y+cur.vy*.5);ctx.stroke();
+    ctx.setLineDash([3/z,4/z]);ctx.beginPath();ctx.arc(cur.x,cur.y,cur.r+7/z,0,6.283);ctx.stroke();ctx.restore();
+  }
+  if(drag&&drag.moved){
+    const{pts,hit}=predict(),p=PRE[sel],c=p.c.join(',');
+    ctx.save();
+    ctx.setLineDash([2/z,6/z]);ctx.lineWidth=2/z;ctx.strokeStyle=`rgba(${c},.9)`;
+    ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts)ctx.lineTo(q[0],q[1]);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(127,214,255,.8)';ctx.lineWidth=1.5/z;
+    ctx.beginPath();ctx.moveTo(drag.sx,drag.sy);ctx.lineTo(drag.x,drag.y);ctx.stroke();
+    ctx.beginPath();ctx.arc(drag.x,drag.y,5/z,0,6.283);ctx.stroke();
+    ctx.fillStyle=`rgba(${c},.85)`;ctx.beginPath();ctx.arc(drag.sx,drag.sy,rad2(massVal(),p.k),0,6.283);ctx.fill();
+    if(hit){ctx.strokeStyle='#ff907c';ctx.lineWidth=2/z;ctx.beginPath();ctx.arc(hit[0],hit[1],8/z,0,6.283);ctx.stroke()}
+    ctx.restore();
+  }
+  ctx.restore();ui();if(B.length!==lastCnt){lastCnt=B.length;document.getElementById('cnt').textContent=fa(B.length)+' از '+fa(MAXB)+' جرم'}
+}
+function frame(t){
+  const dt=Math.min((t-last)/1000||0,.05);last=t;
+  if(!paused){
+    acc+=dt*ts;let n=0;
+    while(acc>=DT&&n<120){step(DT);acc-=DT;n++}
+    if(n>=120)acc=0;
+  }
+  cull();if(cur&&!B.includes(cur))cur=null;
+  mTick();mUI();
+  if(cur&&t-lastRk>700){lastRk=t;rk=risk(cur)}
+  if(follow&&cur){camx+=(cur.x-camx)*.35;camy+=(cur.y-camy)*.35}
+  draw(dt);requestAnimationFrame(frame);
+}
+
+/* ---------- input ---------- */
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+/* camera: pan (one finger in pan mode, two fingers always), pinch / wheel zoom, follow selected body */
+const ptrs=new Map(),bpan=document.getElementById('bpan'),bfol=document.getElementById('bfol'),hintEl=document.getElementById('hint');
+let pinch=null,pan1=null,panMode=false,follow=false,camx=0,camy=0,z=1;
+const w2=p=>({x:(p.x-W/2)/z+camx,y:(p.y-H/2)/z+camy});
+const stopFollow=()=>{follow=false;bfol.setAttribute('aria-pressed','false')};
+function hitBody(p){const w=w2(p);let nb=null,nd=1e9;for(const b of B){const d=Math.hypot(b.x-w.x,b.y-w.y)*z;const hr=b.nb?18:b.r*z+16;if(d<hr&&d<nd){nd=d;nb=b}}return nb}
+function ptrDown(e){
+  const p=pos(e);ptrs.set(e.pointerId,p);
+  if(ptrs.size===2){drag=null;pan1=null;const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};return}
+  if(ptrs.size>2)return;
+  pinch=null;
+  const t={id:e.pointerId,px:p.x,py:p.y,lx:p.x,ly:p.y,moved:false};
+  if(panMode)pan1=t;else{const w=w2(p);drag=Object.assign(t,{sx:w.x,sy:w.y,x:w.x,y:w.y})}
+}
+function ptrMove(e){
+  if(!ptrs.has(e.pointerId))return;
+  const p=pos(e);ptrs.set(e.pointerId,p);
+  if(pinch&&ptrs.size>=2){
+    const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,wp=w2({x:pinch.mx,y:pinch.my});
+    z=Math.min(4,Math.max(.1,z*d/pinch.d));
+    if(!follow){camx=wp.x-(mx-W/2)/z;camy=wp.y-(my-H/2)/z}
+    pinch={d,mx,my};return;
+  }
+  if(pan1&&e.pointerId===pan1.id){
+    const dx=p.x-pan1.lx,dy=p.y-pan1.ly;pan1.lx=p.x;pan1.ly=p.y;
+    if(Math.hypot(p.x-pan1.px,p.y-pan1.py)>8)pan1.moved=true;
+    camx-=dx/z;camy-=dy/z;if(pan1.moved&&follow)stopFollow();return;
+  }
+  if(drag&&e.pointerId===drag.id){const w=w2(p);drag.x=w.x;drag.y=w.y;if(Math.hypot(p.x-drag.px,p.y-drag.py)>8)drag.moved=true}
+}
+function ptrUp(e,cancel){
+  const had=ptrs.has(e.pointerId),p=pos(e);ptrs.delete(e.pointerId);
+  if(pinch){if(ptrs.size<2)pinch=null;drag=null;pan1=null;return}
+  if(!had||cancel){if(drag&&drag.id===e.pointerId)drag=null;if(pan1&&pan1.id===e.pointerId)pan1=null;return}
+  if(pan1&&e.pointerId===pan1.id){const t=pan1;pan1=null;if(!t.moved){const nb=hitBody(p);if(nb){cur=nb;lastRk=-1e9}}return}
+  if(drag&&e.pointerId===drag.id){
+    const t=drag;drag=null;const w=w2(p);t.x=w.x;t.y=w.y;
+    if(Math.hypot(p.x-t.px,p.y-t.py)<=8){const nb=hitBody(p);if(nb){cur=nb;lastRk=-1e9;return}}
+    let vx=(t.x-t.sx)*K,vy=(t.y-t.sy)*K;const sp=Math.hypot(vx,vy);
+    if(sp>VMAX){vx*=VMAX/sp;vy*=VMAX/sp}
+    if(B.length<MAXB){const nb=sel==='gal'?spawnGal(t.sx,t.sy,vx,vy,massVal()):mk(t.sx,t.sy,vx,vy,massVal(),PRE[sel].c,PRE[sel].k);if(sel!=='gal')B.push(nb);accel();cur=nb;lastRk=-1e9}
+    hintEl.classList.add('off');
+  }
+}
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e),wp=w2(p);z=Math.min(4,Math.max(.1,z*(e.deltaY<0?1.1:.9)));if(!follow){camx=wp.x-(p.x-W/2)/z;camy=wp.y-(p.y-H/2)/z}},{passive:false});
+bpan.onclick=()=>{panMode=!panMode;bpan.setAttribute('aria-pressed',panMode)};
+bfol.onclick=()=>{
+  if(!follow&&!cur){hintEl.textContent='ابتدا روی یک جرم بزنید تا ردیابی شود';hintEl.classList.remove('off');return}
+  follow=!follow;bfol.setAttribute('aria-pressed',follow);
+};
+document.getElementById('bctr').onclick=()=>{camx=W/2;camy=H/2;z=1;stopFollow()};
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId);ptrDown(e);
+});
+cv.addEventListener('pointermove',ptrMove);
+cv.addEventListener('pointerup',e=>{
+  ptrUp(e);
+});
+cv.addEventListener('pointercancel',e=>ptrUp(e,true));
+
+/* ---------- controls ---------- */
+const chips=[...document.querySelectorAll('#chips button')];
+const mv=document.getElementById('mv');
+const massVal=()=>{const v=parseFloat(mv.value);return isFinite(v)&&v>0?Math.min(1e6,Math.max(1,v)):PRE[sel].m};
+function pick(k){sel=k;chips.forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));mv.value=PRE[k].m}
+document.getElementById('ma').onclick=()=>{if(cur&&B.includes(cur)){cur.m=massVal();cur.r=rad2(cur.m,cur.k);cur.rs=cur.k==='bh'?cur.r:0;accel();lastRk=-1e9}};
+chips.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.k)));pick('pla');
+const tsEl=document.getElementById('ts'),tv=document.getElementById('tv');
+function setTs(){ts=.1*Math.pow(50,tsEl.value/100);tv.textContent='×'+fa(ts,1)}
+tsEl.addEventListener('input',setTs);setTs();
+const pp=document.getElementById('pp'),tr=document.getElementById('tr');
+pp.onclick=()=>{paused=!paused;pp.textContent=paused?'ادامه':'توقف'};
+tr.onclick=()=>{trails=!trails;tr.setAttribute('aria-pressed',trails);if(!trails)for(const b of B)b.tr=[]};
+document.getElementById('dm').onclick=demo;document.getElementById('ss').onclick=solar;
+document.getElementById('cl').onclick=clearAll;
+
+/* ================= Exploration probe: ascent, Hohmann window, shooting-method route finding, mid-course corrections ================= */
+const TAU=6.283185307,OFF=1.5,DTE=.02,MUE=3.986e14,REE=6.371e6,G0=9.80665,OMG=7.292e-5,D2R=Math.PI/180;
+const F9={s1:{dry:25600,prop:395700,fv:8227e3,fs:7607e3,iv:311},s2:{dry:4000,prop:107500,fv:934e3,iv:348},fair:1750,d:3.66,tv:10,kap:2.5};
+const ROCK={
+  lite:{pl:100,s1:{dry:950,prop:9250,fv:224e3,fs:190e3,iv:343},s2:{dry:250,prop:2150,fv:25.8e3,iv:343},fair:44,d:1.2,tv:6,kap:2.2,kick:{dry:25,prop:80,isp:285}},
+  mid:{...F9,pl:1000,kick:{dry:1200,prop:7000,isp:340}},
+  heavy:{...F9,pl:1000,kick:{dry:2500,prop:15000,isp:450}}
+};
+const md=x=>((x%TAU)+TAU)%TAU,ge=id=>document.getElementById(id),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const msEl=ge('ms'),mt=ge('mt'),mr=ge('mr'),mp=ge('mp'),ml=ge('ml'),mmsg=ge('mmsg'),mlogEl=ge('mlog'),mch=ge('mch');
+let mLast=0;
+const skipP=(a,b)=>(a.tc&&b.tc)||(a.noE&&b===M.earth)||(b.noE&&a===M.earth)||(a.k==='ship'&&b.tc)||(b.k==='ship'&&a.tc);
+
+/* --- ascent: 2-D point-mass model, real SI numbers, gravity turn on stage 1, altitude-hold + speed build-up on stage 2 --- */
+function ascent(R,pl,lat){
+  const A=Math.PI*(R.d/2)**2,Cd=.3,dt=.25,cl=Math.cos(lat*D2R),HT=200e3;
+  const Mt=R.s1.dry+R.s1.prop+R.s2.dry+R.s2.prop+R.fair+pl+R.kick.dry+R.kick.prop;
+  let m=Mt,r=REE,vr=0,vt=OMG*REE*cl,t=0,st=1,pr=R.s1.prop,coast=0,fair=true,maxq=0,tq=0,gl=0,dl=0,space=false,res='short';
+  const md1=R.s1.fv/(R.s1.iv*G0),md2=R.s2.fv/(R.s2.iv*G0),ev=[{t:0,n:'liftoff'}],S=[[0,0,vt/1e3]];
+  while(t<900){
+    const h=r-REE,g=MUE/(r*r),p=Math.exp(-h/7200),rho=1.225*Math.exp(-h/8000);
+    const vtr=vt-OMG*r*cl,vrel=Math.hypot(vr,vtr),q=.5*rho*vrel*vrel;
+    if(q>maxq){maxq=q;tq=t}
+    let T=0,eps=Math.PI/2,mdot=0;
+    if(coast>0)coast-=dt;
+    else if(st===1){
+      T=R.s1.fv-(R.s1.fv-R.s1.fs)*p;mdot=md1;
+      eps=t<R.tv?Math.PI/2:t<R.tv+4?(90-R.kap)*D2R:Math.atan2(vr,Math.max(vtr,1e-3));
+    }else{
+      T=R.s2.fv;mdot=md2;
+      const s=(6.25e-4*(HT-h)-.05*vr+g-vt*vt/r)/(T/m);eps=Math.asin(Math.max(-1,Math.min(1,s)));
+    }
+    const D=Cd*A*q,Dr=vrel>1?D*vr/vrel:0,Dt=vrel>1?D*vtr/vrel:0;
+    const ar=(T*Math.sin(eps)-Dr)/m-g+vt*vt/r,at=(T*Math.cos(eps)-Dt)/m-vr*vt/r;
+    if(T>0){gl+=g*(vr/Math.hypot(vr,vt)||0)*dt;dl+=D/m*dt}
+    vr+=ar*dt;vt+=at*dt;r+=vr*dt;
+    if(T>0){m-=mdot*dt;pr-=mdot*dt;if(st===1&&pr<=0){m-=R.s1.dry;st=2;pr=R.s2.prop;coast=3;ev.push({t,n:'meco',h:(r-REE)/1e3,v:Math.hypot(vr,vt)/1e3})}}
+    if(fair&&r-REE>110e3){m-=R.fair;fair=false;ev.push({t,n:'fair'})}
+    if(!space&&r-REE>=100e3){space=true;ev.push({t,n:'karman'})}
+    t+=dt;S.push([t,(r-REE)/1e3,Math.hypot(vr,vt)/1e3]);
+    if(r<REE){res='crash';break}
+    if(st===2&&coast<=0){
+      if(vt>=Math.sqrt(MUE/r)&&Math.abs(vr)<100){res='orbit';break}
+      if(pr<=0){res='short';break}
+    }
+  }
+  const v2=vr*vr+vt*vt,E=v2/2-MUE/r,a=-MUE/(2*E),hh=r*vt,e=Math.sqrt(Math.max(0,1+2*E*hh*hh/MUE/MUE));
+  ev.push({t,n:res==='orbit'?'seco':'burnout',h:(r-REE)/1e3,v:Math.sqrt(v2)/1e3});ev.push({t:tq,n:'maxq',q:maxq});ev.sort((x,y)=>x.t-y.t);
+  const m2=Mt-R.s1.prop-R.s1.dry,dvi=(R.s1.iv*G0*Math.log(Mt/(Mt-R.s1.prop))+R.s2.iv*G0*Math.log(m2/(m2-R.s2.prop)))/1e3;
+  return{res,t,h:(r-REE)/1e3,v:Math.sqrt(v2)/1e3,per:(a*(1-e)-REE)/1e3,apo:(a*(1+e)-REE)/1e3,maxq,tq,gl:gl/1e3,dl:dl/1e3,rot:OMG*REE*cl/1e3,dvi,ev,S,Mt};
+}
+function tmiCalc(R,pl,vinf,alt){
+  const rf=REE+alt*1e3,vc=Math.sqrt(MUE/rf),req=(Math.sqrt(vinf*vinf*1e6+2*MUE/rf)-vc)/1e3;
+  const ve=R.kick.isp*G0,m0=pl+R.kick.dry+R.kick.prop,cap=ve*Math.log(m0/(pl+R.kick.dry))/1e3;
+  return{req,cap,prop:m0*(1-Math.exp(-req*1e3/ve))};
+}
+function drawChart(o){
+  const x=mch.getContext('2d'),w=mch.width,h=mch.height;x.clearRect(0,0,w,h);
+  const T=o.S[o.S.length-1][0],hm=Math.max(60,...o.S.map(s=>s[1]))*1.08,vm=Math.max(1,...o.S.map(s=>s[2]))*1.08;
+  const X=t=>56+(w-112)*t/T,Y=(v,mx)=>h-40-(h-70)*v/mx;
+  x.font='20px Vazirmatn,Tahoma,sans-serif';x.lineWidth=2;x.fillStyle='#8d9bb8';x.strokeStyle='#222f4a';
+  x.beginPath();x.moveTo(56,h-40);x.lineTo(w-56,h-40);x.stroke();
+  x.textAlign='center';x.fillText('زمان (s) تا '+Math.round(T),w/2,h-8);
+  x.textAlign='left';x.fillStyle='#7fd6ff';x.fillText('ارتفاع ≤ '+Math.round(hm)+' km',6,22);
+  x.textAlign='right';x.fillStyle='#ffb25c';x.fillText('سرعت ≤ '+vm.toFixed(1)+' km/s',w-6,22);
+  for(const [i,mx,c] of [[1,hm,'#7fd6ff'],[2,vm,'#ffb25c']]){
+    x.strokeStyle=c;x.beginPath();o.S.forEach((s,k)=>{k?x.lineTo(X(s[0]),Y(s[i],mx)):x.moveTo(X(s[0]),Y(s[i],mx))});x.stroke();
+  }
+  x.textAlign='center';x.fillStyle='#e6ecf8';
+  o.ev.forEach((e,i)=>{const s=o.S[Math.min(o.S.length-1,Math.round(e.t/.25))];x.fillStyle='#e6ecf8';x.beginPath();x.arc(X(e.t),Y(s[1],hm),11,0,6.283);x.fill();x.fillStyle='#070b14';x.fillText(String(i+1),X(e.t),Y(s[1],hm)+7)});
+}
+const EVT={liftoff:'برخاستن از سکو',maxq:'Max-Q: بیشینهٔ فشار دینامیکی',karman:'عبور از ۱۰۰ km (خط کارمن) = رسیدن به فضا',meco:'پایان سوخت مرحلهٔ ۱ و جدایش',fair:'جدایش پوشش محموله (fairing)',seco:'خاموشی موتور مرحلهٔ ۲: ورود به مدار',burnout:'اتمام سوخت: به مدار نرسید'};
+function ascentLog(o,R){
+  return o.ev.map((e,i)=>{
+    let s=(i+1)+'. T+'+fa(Math.round(e.t))+' s — '+EVT[e.n];
+    if(e.n==='liftoff')s+=' (تراست '+fa(Math.round(R.s1.fs/1e3))+' kN)';
+    if(e.n==='maxq')s+=' = '+fa(e.q/1e3,1)+' kPa';
+    if(e.h!==undefined)s+=' — ارتفاع '+fa(e.h,0)+' km، سرعت '+fa(e.v,2)+' km/s';
+    return s;
+  });
+}
+
+/* --- ephemeris of massive bodies (n-body, leapfrog) and ship integration in that field --- */
+function ephem(T){
+  const hv=[],idx=new Map();
+  for(const o of B)if(o.k!=='ship'&&(o.nm||o.m>=100||o.nb||o.k==='bh'||o.vh)){idx.set(o,hv.length);hv.push({x:o.x,y:o.y,vx:o.vx,vy:o.vy,m:o.m,r:o.r,rs:o.rs,nb:o.nb,k:o.k,vh:o.vh,ax:0,ay:0})}
+  const n=hv.length,K=Math.ceil(T/DTE),P=new Float64Array((K+1)*n*4);
+  const sv=k=>{for(let i=0;i<n;i++){const o=hv[i],j=(k*n+i)*4;P[j]=o.x;P[j+1]=o.y;P[j+2]=o.vx;P[j+3]=o.vy}};
+  accel(hv);sv(0);
+  for(let k=0;k<K;k++){
+    for(const o of hv){o.vx+=o.ax*DTE/2;o.vy+=o.ay*DTE/2;o.x+=o.vx*DTE;o.y+=o.vy*DTE}
+    accel(hv);for(const o of hv){o.vx+=o.ax*DTE/2;o.vy+=o.ay*DTE/2}
+    sv(k+1);
+  }
+  return{hv,idx,n,K,P};
+}
+function fieldE(E,k,x,y){
+  let ax=0,ay=0;const n=E.n,P=E.P,hv=E.hv;
+  for(let i=0;i<n;i++){
+    if(i===E.skip)continue;
+    const j=(k*n+i)*4,h=hv[i],dx=P[j]-x,dy=P[j+1]-y,r2=dx*dx+dy*dy;let inv;
+    if(h.rs>0){const rr=Math.sqrt(r2)||1e-6,re=Math.max(rr-h.rs,.3*h.rs+1);inv=G/(re*re*rr)}
+    else{const d2=r2+EPS2+(h.nb?h.r*h.r*.25:0);inv=G/(d2*Math.sqrt(d2))}
+    ax+=dx*h.m*inv;ay+=dy*h.m*inv;
+    if(h.vh){const kk=h.vh*h.vh/(r2+RC2)/(1+r2*r2/HR4);ax+=dx*kk;ay+=dy*kk}
+  }
+  return[ax,ay];
+}
+function shoot(E,k0,x,y,vx,vy,kE,tI,rec){
+  let a=fieldE(E,k0,x,y),dmin=1e9,kmin=k0;const n=E.n,P=E.P;
+  for(let k=k0;k<kE;k++){
+    vx+=a[0]*DTE/2;vy+=a[1]*DTE/2;x+=vx*DTE;y+=vy*DTE;a=fieldE(E,k+1,x,y);vx+=a[0]*DTE/2;vy+=a[1]*DTE/2;
+    if(rec){const j=((k+1)*n+tI)*4,d=Math.hypot(x-P[j],y-P[j+1]);if(d<dmin){dmin=d;kmin=k+1}if((k-k0)%4===0)rec.push(x,y)}
+  }
+  return{x,y,vx,vy,dmin,kmin};
+}
+const aimAt=(E,kA,tI,sI,rf)=>{ /* aim rf px outside the target (radial): relative velocity at Hohmann arrival is along-track, so a radial offset gives a true flyby */
+  const n=E.n,P=E.P,o=(kA*n+tI)*4,q=(kA*n+sI)*4,dx=P[o]-P[q],dy=P[o+1]-P[q+1],d=Math.hypot(dx,dy)||1;
+  return[P[o]+rf*dx/d,P[o+1]+rf*dy/d];
+};
+function launchState(E,p,u,al){
+  const o=(p.kL*E.n+p.eI)*4,P=E.P,sp=Math.hypot(P[o+2],P[o+3]),ux=p.sg*P[o+2]/sp,uy=p.sg*P[o+3]/sp,c=Math.cos(al),s=Math.sin(al);
+  return[P[o]+OFF*ux,P[o+1]+OFF*uy,P[o+2]+u*(ux*c-uy*s),P[o+3]+u*(ux*s+uy*c)];
+}
+function resid(E,p,u,al){
+  const s=launchState(E,p,u,al),f=shoot(E,p.kL,s[0],s[1],s[2],s[3],p.kA),a=aimAt(E,p.kA,p.tI,p.sI,p.rf);
+  return[f.x-a[0],f.y-a[1]];
+}
+function newton2(fn,x0,y0,e1,e2,lim1,lim2){ /* Levenberg-Marquardt solve of fn(x,y)=0 (2-D); robust near the 180-degree Lambert singularity */
+  let x=x0,y=y0,r=fn(x,y),err=Math.hypot(r[0],r[1]),lam=1e-3;
+  for(let it=0;it<40&&err>=1;it++){
+    const a=fn(x+e1,y),b=fn(x,y+e2),j00=(a[0]-r[0])/e1,j10=(a[1]-r[1])/e1,j01=(b[0]-r[0])/e2,j11=(b[1]-r[1])/e2;
+    const A=j00*j00+j10*j10,Bq=j00*j01+j10*j11,C=j01*j01+j11*j11,g0=j00*r[0]+j10*r[1],g1=j01*r[0]+j11*r[1];
+    let ok=false;
+    for(let tr=0;tr<8&&!ok;tr++){
+      const a2=A+lam*(A+1e-6),c2=C+lam*(C+1e-6),det=a2*c2-Bq*Bq;
+      let dx=-(c2*g0-Bq*g1)/det,dy=-(-Bq*g0+a2*g1)/det;
+      const s=Math.max(1,Math.abs(dx)/lim1,Math.abs(dy)/lim2);dx/=s;dy/=s;
+      const r2=fn(x+dx,y+dy),e=Math.hypot(r2[0],r2[1]);
+      if(e<err){x+=dx;y+=dy;r=r2;err=e;lam=Math.max(1e-6,lam/3);ok=true}else lam*=4;
+    }
+    if(!ok)break;
+  }
+  return{x,y,err,ok:err<1};
+}
+function msg(t,bad){mmsg.innerHTML=t;mmsg.className=bad===1?'bad':bad===2?'ok':''}
+function mlog(t){if(t)M.log.push(t);mlogEl.innerHTML=M.log.map(s=>'<li>'+s+'</li>').join('')}
+
+/* --- route planning: Hohmann guess + window scan + Lambert-by-shooting --- */
+function mPlan(){
+  const e=B.find(b=>b.label==='زمین'),s=B.find(b=>b.label==='خورشید'),t=B.find(b=>b.label===mt.value);
+  if(!e||!s||!t){msg('زمین یا سیارهٔ هدف در صحنه نیست. ابتدا «ساخت منظومه شمسی» را بزنید.',1);return null}
+  M.log=[];M.target=t.label;M.tgt=t;M.sun=s;M.earth=e;M.dvTot=0;M.dmin=1e9;M.v0=0;M.tcmDone=[];M.res='';
+  const mu=G*s.m,r1=dist(e,s),r2=dist(t,s),a=(r1+r2)/2,Th=Math.PI*Math.sqrt(a*a*a/mu);
+  const w1=Math.sqrt(mu/(r1*r1*r1)),w2=Math.sqrt(mu/(r2*r2*r2)),vc1=Math.sqrt(mu/r1),dv1=vc1*(Math.sqrt(2*r2/(r1+r2))-1);
+  const th1=Math.atan2(e.y-s.y,e.x-s.x),th2=Math.atan2(t.y-s.y,t.x-s.x),phi=Math.PI-w2*Th,dd=md(phi-md(th2-th1)),rate=w2-w1;
+  let wait=rate>0?dd/rate:md(-dd)/(-rate);if(wait<.8)wait+=TAU/Math.abs(rate);
+  const E=ephem(wait+4+1.3*Th),eI=E.idx.get(e);E.skip=eI;const tI=E.idx.get(t),sI=E.idx.get(s),sg=r2<r1?-1:1,rf=Math.max(14,2.8*t.r),okd=Math.max(8,1.4*t.r);
+  const u0=Math.max(.5,Math.abs(dv1));
+  let best=null;
+  for(let tw=wait-1;tw<=wait+3.41;tw+=.2){ /* scan launch windows; homotopy from a direct hit to a flyby offset */
+    if(tw<.05)continue;
+    const p={kL:Math.round(tw/DTE),kA:Math.round(tw/DTE)+Math.round(Th/DTE),eI,tI,sI,sg,rf:0};
+    if(p.kA>E.K-5)continue;
+    let r=newton2((u,al)=>resid(E,p,u,al),u0,0,.02*u0,.01,u0,.5);
+    for(let k=1;k<=6&&r.ok;k++){p.rf=rf*k/6;r=newton2((u,al)=>resid(E,p,u,al),r.x,r.y,.02*u0,.01,u0,.5)}
+    const c={p:{...p},u:r.x,al:r.y,err:r.err,ok:r.ok,tw,fly:false};
+    if(r.ok){const s0=launchState(E,p,r.x,r.y),tr0=shoot(E,p.kL,s0[0],s0[1],s0[2],s0[3],Math.min(E.K,p.kA+Math.round(.2*(p.kA-p.kL))),tI,[]);c.fly=tr0.dmin>=okd}
+    const rank=q=>(q.ok&&q.fly?2:q.ok?1:0);
+    if(!best||rank(c)>rank(best)||(rank(c)===rank(best)&&(rank(c)?c.u<best.u:c.err<best.err)))best=c;
+  }
+  if(!best){msg('در بازهٔ محاسبه پنجرهٔ مناسبی پیدا نشد.',1);return null}
+  const p=best.p,st=launchState(E,p,best.u,best.al),pts=[],tr=shoot(E,p.kL,st[0],st[1],st[2],st[3],Math.min(E.K,p.kA+Math.round(.2*(p.kA-p.kL))),tI,pts);
+  const eo=(p.kL*E.n+eI)*4,to=(p.kA*E.n+tI)*4,days=365.25/(TAU/w1);
+  const vinf=best.u,kv=29.78/vc1;
+  const plan={tL:simT+best.tw,tA:simT+p.kA*DTE,Th,u:best.u,al:best.al,sg,err:best.err,ok:best.ok,p,path:pts,dminP:tr.dmin,tmin:simT+tr.kmin*DTE,
+    ex:E.P[eo],ey:E.P[eo+1],tx:E.P[to],ty:E.P[to+1],vinf,kv,dpd:days,dv1,rf,tcm:[simT+best.tw+.28*Th,simT+best.tw+.62*Th]};
+  M.plan=plan;
+  const A=mAscent(),R=ROCK[mr.value],tm=tmiCalc(R,A.pl,vinf*kv,A.o.res==='orbit'?A.o.per:200);
+  plan.feas=A.o.res==='orbit'&&tm.cap>=tm.req;plan.tm=tm;
+  M.log=ascentLog(A.o,R);
+  M.log.push((M.log.length+1)+'. پنجرهٔ پرتاب بین‌سیاره‌ای: '+fa(best.tw,1)+' ثانیهٔ شبیه‌ساز دیگر (≈ '+fa(best.tw*days,0)+' روز معادل)');
+  M.log.push((M.log.length+1)+'. سوزاندن تزریق (TMI) از مدار ۲۰۰ km: Δv '+fa(tm.req,2)+' km/s، سوخت لازم ≈ '+fa(tm.prop,0)+' kg');
+  M.log.push((M.log.length+1)+'. پرواز '+fa(Th,1)+' ثانیه (≈ '+fa(Th*days,0)+' روز)؛ نزدیک‌ترین گذر پیش‌بینی‌شده '+fa(plan.dminP,0)+' px');
+  const o=A.o;
+  let h='<b>صعود:</b> '+(o.res==='orbit'?'به مدار '+fa(o.per,0)+'×'+fa(o.apo,0)+' km رسید':'به مدار نرسید (ارتفاع '+fa(o.h,0)+' km، سرعت '+fa(o.v,2)+' km/s)')+'؛ '+fa(o.t,0)+' s<br>';
+  h+='بودجهٔ Δv: ایده‌آل '+fa(o.dvi,2)+' − گرانش '+fa(o.gl,2)+' − پسا '+fa(o.dl,2)+' + چرخش زمین '+fa(o.rot,2)+' km/s<br>';
+  h+='<b>مسیر:</b> '+(best.ok?'پیدا شد':'تقریبی (خطای هدف‌گیری '+fa(best.err,0)+' px)')+'؛ Δv خروج (معادل) '+fa(vinf*kv,2)+' km/s<br>';
+  h+='<b>مرحلهٔ تزریق:</b> لازم '+fa(tm.req,2)+' / توان '+fa(tm.cap,2)+' km/s';
+  if(!plan.feas)h+='<br>⚠ '+(o.res!=='orbit'?'موشک به مدار نمی‌رسد؛ محموله را کم یا موشک را سنگین‌تر کنید.':'Δv مرحلهٔ تزریق کافی نیست؛ محموله را کم یا موشک را سنگین‌تر کنید.');
+  else h+='<br>✔ ماموریت شدنی است';
+  msg(h,plan.feas?2:1);mlog();
+  if(M.st==='idle'||M.st==='planned'||M.st==='done')M.st='planned';
+  return plan;
+}
+function mAscent(){
+  const R=ROCK[mr.value],pl=Math.max(1,+mp.value||R.pl),lat=Math.min(60,Math.abs(+ml.value||28.5)),o=ascent(R,pl,lat);
+  drawChart(o);return{o,R,pl};
+}
+
+/* --- mission state machine --- */
+function spawnShip(){
+  const e=M.earth;if(ship){const i=B.indexOf(ship);if(i>=0)B.splice(i,1)}
+  ship=mk(e.x,e.y,e.vx,e.vy,1,[255,255,255],'ship');ship.label='کاوشگر';ship.nm=true;ship.att=true;M.ang=0;B.push(ship);cur=ship;accel();
+}
+function attach(dt){
+  const e=M.earth;if(!B.includes(e)){mEnd('lost');return}
+  M.ang+=4*dt;const d=e.r+7;ship.x=e.x+d*Math.cos(M.ang);ship.y=e.y+d*Math.sin(M.ang);ship.vx=e.vx;ship.vy=e.vy;
+}
+function launchNow(){
+  const e=M.earth,p=M.plan,sp=Math.hypot(e.vx,e.vy),ux=p.sg*e.vx/sp,uy=p.sg*e.vy/sp,c=Math.cos(p.al),s=Math.sin(p.al);
+  ship.att=false;ship.noE=true;ship.tr=[];ship.x=e.x+OFF*ux;ship.y=e.y+OFF*uy;ship.vx=e.vx+p.u*(ux*c-uy*s);ship.vy=e.vy+p.u*(ux*s+uy*c);ship.burn=simT+.6;
+  M.st='cruise';accel();mMini(true);insp.classList.add('min');mlog('✔ سوزاندن تزریق انجام شد و کاوشگر از زمین جدا شد (T+۰ پرواز).');
+  cur=ship;follow=true;bfol.setAttribute('aria-pressed','true');z=Math.max(z,.6);
+  if(M.ts0!==undefined){tsEl.value=M.ts0;setTs()}
+}
+function mEnd(res){
+  M.st='done';M.res=res;mMini(false);if(ship)ship.att=false;
+  if(M.ts0!==undefined){tsEl.value=M.ts0;setTs()}
+  const p=M.plan,kv=p?p.kv:1;
+  if(res==='flyby'){
+    const dsp=(M.E1-M.E0)/Math.max(M.v1,1)*kv,r0=M.tgt.r;
+    mlog('✔ گذر نزدیک از '+M.target+': کمترین فاصله '+fa(M.dmin,0)+' px (≈ '+fa(M.dmin/r0,1)+' برابر شعاع)، سرعت نسبی '+fa(M.vrel*kv,1)+' km/s معادل. تغییر سرعت ناشی از گرانش‌یاری '+(dsp>=0?'+':'')+fa(dsp,2)+' km/s.');
+    msg('مأموریت موفق: گذر نزدیک از '+M.target+' با فاصلهٔ '+fa(M.dmin,0)+' px (پیش‌بینی '+fa(p.dminP,0)+' px). Δv اصلاحات '+fa(M.dvTot*kv,3)+' km/s.',2);
+  }else if(res==='impact'){const w=M.near&&M.near.label||'یک جرم';mlog('✖ کاوشگر با '+w+' برخورد کرد.');msg('مأموریت پایان یافت: برخورد با '+w+'.',1)}
+  else{mlog('✖ کاوشگر از هدف دور شد یا از صحنه خارج شد.');msg('مأموریت پایان یافت: هدف از دست رفت.',1)}
+}
+function doTCM(i){
+  const p=M.plan,left=p.tA-simT;if(left<.6)return;
+  const E=ephem(left+.5);E.skip=E.idx.get(M.earth);const kA=Math.round(left/DTE),tI=E.idx.get(M.tgt),sI=E.idx.get(M.sun),x0=ship.x,y0=ship.y,vx0=ship.vx,vy0=ship.vy,ai=aimAt(E,kA,tI,sI,p.rf);
+  const fn=(dx,dy)=>{const f=shoot(E,0,x0,y0,vx0+dx,vy0+dy,kA);return[f.x-ai[0],f.y-ai[1]]};
+  const r=newton2(fn,0,0,.05,.05,3,3),dv=Math.hypot(r.x,r.y);
+  ship.vx+=r.x;ship.vy+=r.y;ship.burn=simT+.4;M.dvTot+=dv;
+  const pts=[],tr=shoot(E,0,ship.x,ship.y,ship.vx,ship.vy,Math.min(E.K,kA+Math.round(.2*kA)),tI,pts);
+  p.path=pts;p.dminP=tr.dmin;
+  const o=(kA*E.n+tI)*4;p.tx=E.P[o];p.ty=E.P[o+1];
+  mlog('TCM-'+(i+1)+': اصلاح میان‌راهی Δv = '+fa(dv*p.kv,3)+' km/s معادل؛ نزدیک‌ترین گذر پیش‌بینی‌شده '+fa(tr.dmin,0)+' px');
+}
+function mTick(){
+  if(M.st==='wait'&&!B.includes(ship)){mEnd('lost');return}
+  if(M.st!=='cruise')return;
+  if(!B.includes(ship)){mEnd(M.near&&M.near.d<25?'impact':'lost');return}
+  const p=M.plan,t=M.tgt,s=M.sun,d=dist(ship,t),sp=Math.hypot(ship.vx-s.vx,ship.vy-s.vy),late=simT>p.tL+.45*p.Th;
+  let nb=null,nd=1e9;for(const b of B){if(b===ship||b.tc)continue;const q=dist(b,ship);if(q<nd){nd=q;nb=b}}
+  M.near={label:nb&&(nb.label||'یک جرم'),d:nd};
+  if(late&&d<M.dmin){M.dmin=d;M.vrel=Math.hypot(ship.vx-t.vx,ship.vy-t.vy)}
+  const en=Math.hypot(ship.vx-s.vx,ship.vy-s.vy)**2/2-G*s.m/dist(ship,s);
+  if(late&&d<170&&!M.v0){M.v0=sp;M.E0=en}
+  p.tcm.forEach((tt,i)=>{if(simT>=tt&&!M.tcmDone[i]){M.tcmDone[i]=1;doTCM(i)}});
+  if(M.v0&&M.dmin<250&&d>M.dmin+10)M.exit=true;
+  if(M.exit&&(d>170||simT>M.tExit)){M.v1=sp;M.E1=en;mEnd('flyby');return}
+  if(M.exit&&!M.tExit)M.tExit=simT+8;
+  if(simT>p.tA+1.3*p.Th||dist(ship,s)>2300){if(M.dmin<250&&M.E1===undefined){M.v1=sp;M.E1=M.E0===undefined?en:M.E0;if(M.E0===undefined)M.E0=en}mEnd(M.dmin<250?'flyby':'lost')}
+}
+function mGo(){
+  const p=mPlan();if(!p)return;
+  if(!p.feas){mlog('✖ پرتاب لغو شد: موشک یا مرحلهٔ تزریق برای این مأموریت کافی نیست.');return}
+  spawnShip();M.st='wait';mMini(true);
+  if(p.tL-simT>6){M.ts0=tsEl.value;tsEl.value=Math.max(+tsEl.value,87);setTs()}
+  mlog('⏳ کاوشگر در مدار پارک زمین منتظر پنجرهٔ پرتاب است.');
+}
+function mReset(){
+  if(M.ts0!==undefined&&M.st==='wait'){tsEl.value=M.ts0;setTs()}
+  M={st:'idle',log:[]};ship=null;mlog();msg('');
+}
+function drawShip(b){
+  const sp=Math.hypot(b.vx,b.vy)||1,ux=b.vx/sp,uy=b.vy/sp,s=Math.max(4.5,7/z),px=-uy,py=ux;
+  if(b.burn>simT){ctx.fillStyle='rgba(255,170,80,.9)';ctx.beginPath();ctx.moveTo(b.x-ux*s*.5+px*s*.3,b.y-uy*s*.5+py*s*.3);ctx.lineTo(b.x-ux*s*2.4,b.y-uy*s*2.4);ctx.lineTo(b.x-ux*s*.5-px*s*.3,b.y-uy*s*.5-py*s*.3);ctx.fill()}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(b.x+ux*s,b.y+uy*s);ctx.lineTo(b.x-ux*s*.7+px*s*.55,b.y-uy*s*.7+py*s*.55);ctx.lineTo(b.x-ux*s*.4,b.y-uy*s*.4);ctx.lineTo(b.x-ux*s*.7-px*s*.55,b.y-uy*s*.7-py*s*.55);ctx.closePath();ctx.fill();
+}
+function drawPlan(){
+  const p=M.plan;if(!p||M.st==='idle'||M.st==='done'||!p.path.length)return;
+  ctx.save();ctx.lineWidth=1.5/z;ctx.strokeStyle='rgba(127,214,255,.85)';ctx.setLineDash([4/z,5/z]);
+  ctx.beginPath();ctx.moveTo(p.path[0],p.path[1]);for(let i=2;i<p.path.length;i+=2)ctx.lineTo(p.path[i],p.path[i+1]);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,215,120,.9)';ctx.fillStyle='rgba(255,215,120,.9)';ctx.font=(11/z)+'px Vazirmatn,Tahoma,sans-serif';ctx.textAlign='center';
+  if(M.st!=='cruise'){ctx.beginPath();ctx.arc(p.ex,p.ey,9/z,0,6.283);ctx.stroke();ctx.fillText('پرتاب',p.ex,p.ey-13/z)}
+  ctx.beginPath();ctx.arc(p.tx,p.ty,12/z,0,6.283);ctx.stroke();ctx.fillText('رسیدن',p.tx,p.ty-16/z);
+  ctx.restore();
+}
+/* telemetry */
+const mCells=[];
+['وضعیت','زمان','فاصله تا هدف','سرعت (معادل)','سرعت نسبی به هدف','Δv خروج (معادل)','Δv اصلاحات','نزدیک‌ترین گذر'].forEach(l=>{
+  const d=document.createElement('div');d.className='c';d.innerHTML='<span>'+l+'</span><b>—</b>';ge('mtel').appendChild(d);mCells.push(d.lastChild)});
+const STAT={idle:'آماده',planned:'مسیر محاسبه شد',wait:'منتظر پنجره',cruise:'در مسیر'},RES={flyby:'گذر موفق',impact:'برخورد',lost:'هدف از دست رفت'};
+function mUI(){
+  const now=performance.now();if(now-mLast<150)return;mLast=now;
+  const p=M.plan,kv=p?p.kv:1,c=mCells,ok=ship&&B.includes(ship)&&M.tgt;
+  c[0].textContent=M.st==='done'?RES[M.res]||'پایان':STAT[M.st];
+  c[1].textContent=!p?'—':M.st==='wait'?'تا پرتاب '+fa(Math.max(0,p.tL-simT),1)+' s':M.st==='cruise'?'T+'+fa(simT-p.tL,1)+' s (≈'+fa((simT-p.tL)*p.dpd,0)+' روز)':'—';
+  c[2].textContent=ok&&M.st==='cruise'?fa(dist(ship,M.tgt),0)+' px':'—';
+  c[3].textContent=ok&&M.st==='cruise'?fa(Math.hypot(ship.vx-M.sun.vx,ship.vy-M.sun.vy)*kv,1)+' km/s':'—';
+  c[4].textContent=ok&&M.st==='cruise'?fa(Math.hypot(ship.vx-M.tgt.vx,ship.vy-M.tgt.vy)*kv,1)+' km/s':'—';
+  c[5].textContent=p?fa(p.vinf*kv,2)+' km/s':'—';
+  c[6].textContent=p?fa(M.dvTot*kv,3)+' km/s':'—';
+  ge('mmini').textContent=c[0].textContent+(c[2].textContent!=='—'?' · '+c[2].textContent:'')+(c[1].textContent!=='—'?' · '+c[1].textContent:'');
+  c[7].textContent=p?(M.st==='done'&&M.dmin<1e8?fa(M.dmin,0)+' px':'پیش‌بینی '+fa(p.dminP,0)+' px'):'—';
+}
+ge('mplan').onclick=()=>{if(M.st==='wait'||M.st==='cruise')return;mPlan()};
+ge('mgo').onclick=()=>{if(M.st==='wait'||M.st==='cruise')return;mGo()};
+ge('mss').onclick=()=>{solar();msg('منظومه شمسی ساخته شد. هدف و موشک را انتخاب کنید.',0)};
+ge('mrst').onclick=()=>{if(ship){const i=B.indexOf(ship);if(i>=0)B.splice(i,1)}mReset();if(cur&&!B.includes(cur))cur=null};
+ge('mclose').onclick=()=>{msEl.hidden=true};
+function mMini(v){msEl.classList.toggle('mini',v);ge('mmin').textContent=v?'▴':'▾'}
+ge('mmin').onclick=()=>mMini(!msEl.classList.contains('mini'));
+ge('bship').onclick=()=>{msEl.hidden=!msEl.hidden};
+mr.onchange=()=>{mp.value=ROCK[mr.value].pl};
+ge('bmenu').onclick=e=>{const a=ge('app');a.classList.toggle('nomenu');const h=a.classList.contains('nomenu');e.target.setAttribute('aria-pressed',h);e.target.textContent=h?'نمایش منو':'پنهان منو'};
+mr.value='mid';mp.value=ROCK.mid.pl;
+
+new ResizeObserver(resize).observe(stage);
+resize();demo();requestAnimationFrame(frame);
+})();
+</script>
+<script>
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
